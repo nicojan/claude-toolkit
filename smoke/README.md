@@ -45,7 +45,7 @@ Only `HOME` is not enough, so the script also unsets every `GIT_*` and `UV_*` va
 
 ## How humanizer's connection is read
 
-`claude mcp list` prints one line per server, and a plugin's server is named `plugin:<plugin>:<server>`. The script judges only the line starting with `plugin:humanizer:`, so a claude.ai connector or a path that happens to contain `humanizer` or `connected` cannot count. The failure form (`- ✘ Failed to connect`) and the not-trusted form (`Not checked`) were observed; the success form (`- ✔ Connected`) was observed against a stand-in server. The script marks its temp working directory as trusted in the clean home's own `~/.claude.json`, because plugin servers are not started in an untrusted folder.
+`claude mcp list` prints one line per server, and a plugin's server is named `plugin:<plugin>:<server>`. The script judges only the line starting with `plugin:humanizer:`, so a claude.ai connector or a path that happens to contain `humanizer` or `connected` cannot count. The failure form (`- ✘ Failed to connect`) and the not-trusted form (`Not checked`) were observed; the success form (`- ✔ Connected`) was observed with the real humanizer plugin. The script marks its temp working directory as trusted in the clean home's own `~/.claude.json`, because plugin servers are not started in an untrusted folder.
 
 ## Authentication
 

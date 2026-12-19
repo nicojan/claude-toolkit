@@ -102,7 +102,7 @@ Three things run automatically: two session-start hooks and one local server. Ev
 
 - `handoff` runs a `python3` hook at session start that reads handoff files and prints them into the session.
 - `model-routing` runs a `python3` hook at session start that prints the routing guide into the session.
-- `humanizer` starts a local MCP server through `uvx` when Claude Code starts. The first launch downloads the pinned version and its dependencies.
+- `humanizer` starts a local MCP server through `uvx` when Claude Code starts. The first launch downloads the pinned version, its dependencies and, if uv has none, Python 3.12. With nothing cached that took about 9 seconds on an M-series Mac.
 - `taking-notes` has no hooks or servers. When you ask for notes, Claude may run `pdftotext`, `mktemp`, `grep` and similar commands to read the source.
 - The `verify` skill in `model-routing` runs your project's tests, build and lint when you ask for it.
 

@@ -53,6 +53,20 @@ def test_sources_are_relative_paths():
 
 
 
+def test_humanizer_pinned_to_full_sha():
+    import re
+
+    server = _load(PLUGINS / "humanizer" / ".mcp.json")["mcpServers"]["humanizer"]
+    assert server["command"] == "uvx"
+    args = server["args"]
+    assert args[-1] == "humanizer-mcp"
+    assert re.fullmatch(r"git\+https://github\.com/nicojan/humanizer-mcp@[0-9a-f]{40}", args[args.index("--from") + 1])
+    # Without it uv picks the newest local Python, where pydantic-core may have
+    # no wheel and the install dies on a Rust source build.
+    assert args[args.index("--python") + 1] == "3.12"
+
+
+
 # --- tools/validate_manifests.py -------------------------------------------
 
 import subprocess
