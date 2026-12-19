@@ -37,7 +37,7 @@ Each assertion prints `PASS`, `FAIL` or `SKIP` followed by its name. The exit co
 
 The handoff assertions run the hook directly, with the installed plugin root and a SessionStart JSON event on stdin, and inspect stdout. That tests the shipped hook file without needing a model, so it needs no auth. `session-handoff-surfaces` repeats the check end to end through a real session.
 
-The temp directory names, the slug rule (non-alphanumeric runs become `-`, lowercased) and the trust rule for committed files come from `plugins/handoff/hooks/handoff_reader.py`.
+The temp directory names, the slug rule (runs of anything that is not a letter or digit in any script become `-`, lowercased) and the trust rule for committed files come from `plugins/handoff/hooks/handoff_reader.py`.
 
 ## Environment
 

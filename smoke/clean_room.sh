@@ -95,7 +95,12 @@ tail_of() { tail -n 5 "$1" 2>/dev/null | sed 's/^/     | /' || true; }
 # run LOGFILE CMD...: run quietly, return the command's status
 run() { local log="$1"; shift; "$@" >"$log" 2>&1; }
 
-slug_of() { printf '%s' "$1" | sed -E 's/[^A-Za-z0-9]+/-/g; s/^-+//; s/-+$//' | tr '[:upper:]' '[:lower:]'; }
+# Same rule as slug() in handoff_reader.py: Unicode letters and digits stay, other runs become "-".
+slug_of() {
+  python3 -c 'import re, sys, unicodedata
+text = unicodedata.normalize("NFC", sys.argv[1])
+print(re.sub(r"[\W_]+", "-", text).strip("-").lower() or "root")' "$1"
+}
 
 # ---------- marketplace and install ----------
 

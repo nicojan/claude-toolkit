@@ -25,6 +25,7 @@ import re
 import subprocess
 import sys
 import time
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import NamedTuple, Optional
@@ -100,7 +101,8 @@ def repo_root(start):
 
 
 def slug(path):
-    return re.sub(r"[^A-Za-z0-9]+", "-", str(path)).strip("-").lower() or "root"
+    text = unicodedata.normalize("NFC", str(path))
+    return re.sub(r"[\W_]+", "-", text).strip("-").lower() or "root"
 
 
 def repo_name(repo):

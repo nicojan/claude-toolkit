@@ -461,3 +461,23 @@ def test_docs_state_the_reader_limits(doc):
     text = (HOOK.parents[3] / doc).read_text(encoding="utf-8")
     assert f"{hr.MAX_AGE_DAYS} days" in text, f"{doc} must state the {hr.MAX_AGE_DAYS}-day window"
     assert f"{hr.MAX_CHARS:,} characters" in text, f"{doc} must state the {hr.MAX_CHARS:,}-character cap"
+
+
+def test_non_latin_folder_names_get_distinct_slugs():
+    slugs = {hr.slug(p) for p in ("/Users/ana/项目", "/Users/ana/文档", "/Users/ana")}
+    assert len(slugs) == 3
+    assert hr.slug("/Users/ana") == "users-ana"
+
+
+def test_unicode_slug_keeps_letters_and_digits_lowercased():
+    assert hr.slug("/Users/ana/Projekt Über 2") == "users-ana-projekt-über-2"
+
+
+def test_ascii_slug_is_unchanged():
+    assert hr.slug("/home/ana/Work/site") == "home-ana-work-site"
+    assert hr.slug("/a_b/.c--d/") == "a-b-c-d"
+    assert hr.slug("/") == "root"
+
+
+def test_slug_is_the_same_for_composed_and_decomposed_names():
+    assert hr.slug("/Users/ana/caf\u00e9") == hr.slug("/Users/ana/cafe\u0301")
