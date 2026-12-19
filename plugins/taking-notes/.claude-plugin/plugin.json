@@ -1,0 +1,6 @@
+{
+  "name": "taking-notes",
+  "description": "Turns a reading into point-form study notes",
+  "author": {"name": "Nico Jan"},
+  "license": "MIT"
+}

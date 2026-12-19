@@ -1,0 +1,6 @@
+{
+  "name": "handoff",
+  "description": "Saves where a session left off and brings it back next time",
+  "author": {"name": "Nico Jan"},
+  "license": "MIT"
+}

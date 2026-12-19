@@ -1,0 +1,26 @@
+# Clean-room Linux image for smoke/clean_room.sh.
+# Build:  docker build -f smoke/Dockerfile.linux -t toolkit-smoke smoke
+#         docker build -f smoke/Dockerfile.linux --build-arg WITH_UV=0 -t toolkit-smoke-nouv smoke
+# Run:    docker run --rm toolkit-smoke --marketplace <owner>/<repo> --no-session
+FROM node:22-bookworm-slim
+
+ARG WITH_UV=1
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git python3 ca-certificates curl \
+    && apt-get clean
+
+RUN npm install -g @anthropic-ai/claude-code
+
+# uv is optional: pass --build-arg WITH_UV=0 to test the no-uv failure path.
+RUN if [ "$WITH_UV" = "1" ]; then \
+      curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh; \
+    fi
+
+# A non-root user, so the script's clean HOME behaves like a real user's.
+RUN useradd --create-home smoke
+USER smoke
+WORKDIR /home/smoke
+
+COPY --chown=smoke:smoke . /home/smoke/smoke
+ENTRYPOINT ["bash", "/home/smoke/smoke/clean_room.sh"]

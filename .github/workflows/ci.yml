@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: pip install pytest
+
+      - name: Install Claude Code CLI
+        run: npm i -g @anthropic-ai/claude-code
+
+      # After the CLI install, so the real-validator test runs instead of skipping.
+      - name: Tests
+        run: python -m pytest -q
+
+      # `claude plugin validate --strict` warns on every plugin without a
+      # `version`, which this repo never sets. The wrapper runs --strict and
+      # rejects everything except that one warning.
+      - name: Validate marketplace and plugins
+        run: python tools/validate_manifests.py
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Privacy gate
+        env:
+          DENYLIST_CONTENT: ${{ secrets.PRIVACY_DENYLIST }}
+          GATE_EXPECTED_EMAIL: ${{ vars.GATE_EXPECTED_EMAIL }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          denylist="$(mktemp)"
+          printf '%s' "$DENYLIST_CONTENT" > "$denylist"
+          export PRIVACY_DENYLIST="$denylist"
+          # An empty GATE_RANGE makes the gate scan every commit: used for a push
+          # whose `before` is all zeros (new branch) or absent.
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            GATE_RANGE="${PR_BASE}..${PR_HEAD}"
+          elif [ -n "$PUSH_BEFORE" ] && [ -n "${PUSH_BEFORE//0/}" ]; then
+            GATE_RANGE="${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            GATE_RANGE=""
+          fi
+          export GATE_RANGE
+          python tools/privacy_gate.py ci
