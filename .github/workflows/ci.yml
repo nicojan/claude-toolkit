@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  # gitleaks-action lists the pull request's commits; without this it gets a 403.
+  pull-requests: read
 
 jobs:
   ci:

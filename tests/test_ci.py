@@ -19,3 +19,9 @@ def test_tools_pinned_to_exact_versions():
     # The version sits in an env var: a package name joined to a version by an at sign reads as an email to the privacy gate.
     assert re.search(r'CLAUDE_CODE_VERSION: "\d+(\.\d+)+"', CI)
     assert 'npm i -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"' in CI
+
+
+def test_permissions_read_only():
+    block = re.search(r"^permissions:\n((?:  .*\n)+)", CI, flags=re.M).group(1)
+    grants = dict(re.findall(r"^  ([\w-]+):\s*(\w+)", block, flags=re.M))
+    assert grants == {"contents": "read", "pull-requests": "read"}
