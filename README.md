@@ -94,7 +94,7 @@ Remembers how I write.
 
 This plugin runs the open-source humanizer MCP server from [nicojan/humanizer-mcp](https://github.com/nicojan/humanizer-mcp) on your machine. It holds the rules I write by and a checker that flags the patterns that make prose read as machine-written. The server's instructions ask Claude to run a check-and-fix loop on prose it writes: draft, check, fix what's flagged, check again. Expect a few extra tool calls whenever Claude writes prose for a person to read.
 
-The server starts locally over stdio through `uvx`, pinned to a reviewed commit of that repo. It never contacts a server of mine. New humanizer code reaches you only when a reviewed change here moves the pin. Its dependencies are resolved when the server first launches.
+The server starts locally over stdio through `uvx`, pinned to a reviewed commit of that repo. It never contacts a server of mine. New humanizer code reaches you only when a reviewed change here moves the pin. That commit pins every dependency to an exact version, so the pin fixes those too. The launch line asks uv for Python 3.12, which uv downloads if you don't have it.
 
 ## What runs on your machine
 
