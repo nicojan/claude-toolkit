@@ -592,3 +592,26 @@ def test_author_only_non_utc_timestamp_rejected(tmp_path):
     git(repo, "commit", "-q", "-m", "chore: t2", env={**ident(), "GIT_AUTHOR_DATE": "2026-01-01T00:00:00+0800"})
     result = run_gate(["ci"], write_denylist(tmp_path), repo, env={"GATE_RANGE": f"{first}..HEAD"})
     assert result.returncode == 1 and "non-UTC timestamp" in result.stdout
+
+
+def web_flow_merge_commit(repo, tz="Asia/Shanghai"):
+    # What a GitHub squash merge looks like: committer GitHub, stamped with the
+    # merging account's local offset, which the API gives no way to set.
+    (repo / "wf.txt").write_text("wf\n")
+    git(repo, "add", "wf.txt")
+    git(repo, "commit", "-q", "-m", "feat: merged (#1)", env={**ident(), "GIT_COMMITTER_EMAIL": WEB_FLOW, "TZ": tz})
+    return git(repo, "rev-parse", "HEAD")
+
+
+def test_ci_accepts_github_merge_commit_offset(tmp_path):
+    repo, first = make_repo(tmp_path)
+    web_flow_merge_commit(repo)
+    result = run_gate(["ci"], write_denylist(tmp_path), repo, env={"GATE_RANGE": f"{first}..HEAD"})
+    assert result.returncode == 0, result.stdout
+
+
+def test_push_still_rejects_offset_even_with_github_committer(tmp_path):
+    repo, first = make_repo(tmp_path)
+    bad = web_flow_merge_commit(repo)
+    result = run_gate(["push"], write_denylist(tmp_path), repo, stdin=push_line(bad, remote_sha=first))
+    assert result.returncode == 1 and "non-UTC timestamp" in result.stdout
