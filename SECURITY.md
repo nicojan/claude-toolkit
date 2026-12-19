@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report it privately through a GitHub security advisory: open the Security tab of this repository and choose "Report a vulnerability". If that button is missing, open an issue that only asks for a private way to reach me, with no details of the problem.
+Please report it privately. The preferred way is a GitHub security advisory: open the Security tab of this repository and choose "Report a vulnerability". GitHub private vulnerability reporting is not enabled yet; it becomes available when the repository goes public. Until then, or if that button is missing, email hi@nicojan.com with the details. Please do not file a public issue for a vulnerability.
 
 Include the plugin, what an attacker could do, and the steps to reproduce it.
 
