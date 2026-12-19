@@ -8,7 +8,8 @@ Usage:
   privacy_gate.py ci              (tracked tree plus commit metadata for env GATE_RANGE)
 
 Commit scans (push, ci) also reject a commit whose author or committer date has a UTC
-offset other than +0000 (`commit-<sha7>:1: non-UTC timestamp`; the offset is never printed),
+offset other than +0000 (`commit-<sha7>:1: non-UTC timestamp`; the offset is never printed; in ci mode a merge
+committed by GitHub is exempt, since its offset is the merging account's and cannot be set),
 because a local offset leaks the committer's location. Commit with `TZ=UTC git commit`.
 Exit codes: 0 clean, 1 hit, 2 configuration error.
 Output on a hit is `path:line: <rule>`; the matched text is never printed.
@@ -274,7 +275,11 @@ def scan_commit(sha: str, terms: list[Term], expected: str, web_flow: bool = Fal
     if len(fields) != 7:
         raise ConfigError("unexpected git log output")
     a_email, a_name, c_email, c_name, a_zone, c_zone, body = fields
-    hits = [] if a_zone == c_zone == UTC_OFFSET else [Hit(label, 1, "non-UTC timestamp")]
+    # A merge GitHub made (ci only) carries the merging account's local offset, which the
+    # merge API gives no way to set; it is checked for everything else, not for its clock.
+    github_made = web_flow and c_email == WEB_FLOW_EMAIL
+    utc = a_zone == c_zone == UTC_OFFSET
+    hits = [] if utc or github_made else [Hit(label, 1, "non-UTC timestamp")]
     committers = (expected, WEB_FLOW_EMAIL) if web_flow else (expected,)
     hits += scan_identity(label, "author", a_name, a_email, terms, (expected,))
     hits += scan_identity(label, "committer", c_name, c_email, terms, committers)
