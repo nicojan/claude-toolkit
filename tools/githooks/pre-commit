@@ -1,0 +1,13 @@
+#!/bin/sh
+# Privacy gate on the staged paths and contents, then gitleaks on the staged diff.
+# Both must pass; a missing gitleaks binary fails the commit (fail closed).
+top="$(git rev-parse --show-toplevel)" || exit 1
+
+git diff --cached --name-only -z --diff-filter=ACMR \
+  | python3 "$top/tools/privacy_gate.py" files --staged -0 || exit 1
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks not found on PATH. Install it (https://github.com/gitleaks/gitleaks, e.g. 'brew install gitleaks'); commits are blocked until it is present." >&2
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact --no-banner --log-level warn --verbose "$top" || exit 1

@@ -1,0 +1,6 @@
+{
+  "name": "humanizer",
+  "description": "Rules and a checker that keep Claude's prose from reading as machine-written",
+  "author": {"name": "Nico Jan"},
+  "license": "MIT"
+}

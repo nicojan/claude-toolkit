@@ -1,0 +1,6 @@
+{
+  "name": "model-routing",
+  "description": "Routes work to the cheapest model that can do it well",
+  "author": {"name": "Nico Jan"},
+  "license": "MIT"
+}

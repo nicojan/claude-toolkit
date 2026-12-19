@@ -1,0 +1,29 @@
+{
+  "name": "claude-toolkit",
+  "owner": {
+    "name": "Nico Jan"
+  },
+  "description": "Claude Code plugins for session handoff, model routing, study notes and writing checks",
+  "plugins": [
+    {
+      "name": "handoff",
+      "source": "./plugins/handoff",
+      "description": "Saves where a session left off and brings it back next time"
+    },
+    {
+      "name": "model-routing",
+      "source": "./plugins/model-routing",
+      "description": "Routes work to the cheapest model that can do it well"
+    },
+    {
+      "name": "taking-notes",
+      "source": "./plugins/taking-notes",
+      "description": "Turns a reading into point-form study notes"
+    },
+    {
+      "name": "humanizer",
+      "source": "./plugins/humanizer",
+      "description": "Rules and a checker that keep Claude's prose from reading as machine-written"
+    }
+  ]
+}

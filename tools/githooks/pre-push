@@ -1,0 +1,27 @@
+#!/bin/sh
+# Privacy gate on every outgoing commit, then gitleaks on the same commits.
+# Both must pass; a missing gitleaks binary fails the push (fail closed).
+top="$(git rev-parse --show-toplevel)" || exit 1
+remote="$1"
+zero=0000000000000000000000000000000000000000
+lines="$(cat)"
+
+printf '%s\n' "$lines" | python3 "$top/tools/privacy_gate.py" push "$@" || exit 1
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-push: gitleaks not found on PATH. Install it (https://github.com/gitleaks/gitleaks, e.g. 'brew install gitleaks'); pushes are blocked until it is present." >&2
+  exit 1
+fi
+
+printf '%s\n' "$lines" | while read -r local_ref local_sha remote_ref remote_sha; do
+  [ -n "$local_sha" ] || continue
+  [ "$local_sha" = "$zero" ] && continue  # a branch deletion sends no commits
+  if [ "$remote_sha" != "$zero" ] && [ "$(git cat-file -t "$remote_sha" 2>/dev/null)" = commit ]; then
+    range="$remote_sha..$local_sha"
+  elif [ -n "$remote" ]; then
+    range="$local_sha --not --remotes=$remote"
+  else
+    range="$local_sha"
+  fi
+  gitleaks git --redact --no-banner --log-level warn --log-opts="$range" --verbose "$top" || exit 1
+done

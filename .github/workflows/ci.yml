@@ -1,0 +1,72 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  # gitleaks-action lists the pull request's commits; without this it gets a 403.
+  pull-requests: read
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: pip install pytest==9.2.0
+
+      - name: Install Claude Code CLI
+        env:
+          CLAUDE_CODE_VERSION: "2.1.353"
+        run: npm i -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
+
+      # After the CLI install, so the real-validator test runs instead of skipping.
+      - name: Tests
+        run: python -m pytest -q
+
+      # `claude plugin validate --strict` warns on every plugin without a
+      # `version`, which this repo never sets. The wrapper runs --strict and
+      # rejects everything except that one warning.
+      - name: Validate marketplace and plugins
+        run: python tools/validate_manifests.py
+
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Privacy gate
+        env:
+          DENYLIST_CONTENT: ${{ secrets.PRIVACY_DENYLIST }}
+          GATE_EXPECTED_EMAIL: ${{ vars.GATE_EXPECTED_EMAIL }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          denylist="$(mktemp)"
+          printf '%s' "$DENYLIST_CONTENT" > "$denylist"
+          export PRIVACY_DENYLIST="$denylist"
+          # An empty GATE_RANGE makes the gate scan every commit: used for a push
+          # whose `before` is all zeros (new branch) or absent.
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            GATE_RANGE="${PR_BASE}..${PR_HEAD}"
+          elif [ -n "$PUSH_BEFORE" ] && [ -n "${PUSH_BEFORE//0/}" ]; then
+            GATE_RANGE="${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            GATE_RANGE=""
+          fi
+          export GATE_RANGE
+          python tools/privacy_gate.py ci
