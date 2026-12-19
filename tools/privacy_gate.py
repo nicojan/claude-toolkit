@@ -7,6 +7,9 @@ Usage:
   privacy_gate.py push [<remote-name> [<url>]]   (git pre-push stdin lines)
   privacy_gate.py ci              (tracked tree plus commit metadata for env GATE_RANGE)
 
+Commit scans (push, ci) also reject a commit whose author or committer date has a UTC
+offset other than +0000 (`commit-<sha7>:1: non-UTC timestamp`; the offset is never printed),
+because a local offset leaks the committer's location. Commit with `TZ=UTC git commit`.
 Exit codes: 0 clean, 1 hit, 2 configuration error.
 Output on a hit is `path:line: <rule>`; the matched text is never printed.
 Denylist: env PRIVACY_DENYLIST, else ~/.config/claude-toolkit/denylist.txt.
@@ -52,6 +55,7 @@ SEPARATOR = r"(?:\s|_|-|%20|\u00a0)+"
 SESSION_RE = re.compile(re.escape(SESSION_MARKER), re.IGNORECASE)
 EMAIL_RE = re.compile(r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+")
 ZERO_SHA = "0" * 40
+UTC_OFFSET = "+0000"
 
 
 class Term(NamedTuple):
@@ -265,12 +269,14 @@ def changed_blobs(sha: str) -> list[tuple[str, str]]:
 
 def scan_commit(sha: str, terms: list[Term], expected: str, web_flow: bool = False) -> list[Hit]:
     label = f"commit-{sha[:7]}"
-    fields = git_text("log", "-1", "--format=%ae%x00%an%x00%ce%x00%cn%x00%B", sha).split("\0", 4)
-    if len(fields) != 5:
+    fields = git_text("log", "-1", "--date=format:%z",
+                      "--format=%ae%x00%an%x00%ce%x00%cn%x00%ad%x00%cd%x00%B", sha).split("\0", 6)
+    if len(fields) != 7:
         raise ConfigError("unexpected git log output")
-    a_email, a_name, c_email, c_name, body = fields
+    a_email, a_name, c_email, c_name, a_zone, c_zone, body = fields
+    hits = [] if a_zone == c_zone == UTC_OFFSET else [Hit(label, 1, "non-UTC timestamp")]
     committers = (expected, WEB_FLOW_EMAIL) if web_flow else (expected,)
-    hits = scan_identity(label, "author", a_name, a_email, terms, (expected,))
+    hits += scan_identity(label, "author", a_name, a_email, terms, (expected,))
     hits += scan_identity(label, "committer", c_name, c_email, terms, committers)
     hits += scan_text(f"{label}/message", body, terms)
     for path, blob in changed_blobs(sha):

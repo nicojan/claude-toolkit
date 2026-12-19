@@ -47,7 +47,7 @@ def run_gate(args, denylist, cwd, stdin=None, env=None):
 
 
 def git(cwd, *args, env=None):
-    full_env = {**os.environ, **(env or {})}
+    full_env = {**os.environ, "TZ": "UTC", **(env or {})}
     result = subprocess.run(
         ["git", "-c", "core.hooksPath=/dev/null", *args],
         cwd=cwd, capture_output=True, text=True, env=full_env, check=True,
@@ -374,7 +374,7 @@ def test_ci_scans_tracked_files_and_range(tmp_path):
     assert "committer-email:1: email-mismatch" in result.stdout
 
 
-# --- fix round 1 --------------------------------------------------------------
+# --- identity, paths, tags and multi-word terms ----------------------------------------------------------------
 
 def test_filename_term_blocked_and_redacted(tmp_path):
     deny = write_denylist(tmp_path)
@@ -495,7 +495,7 @@ def test_term_with_at(tmp_path):
     assert "x.md:1: denylist term #1" in result.stdout and result.returncode == 1
 
 
-# --- fix round 2 --------------------------------------------------------------
+# --- merges, slash terms and the GitHub web-flow committer ----------------------------------------------------------------
 
 def test_push_scans_merge_conflict_resolution(tmp_path):
     deny = write_denylist(tmp_path)
@@ -549,3 +549,46 @@ def test_push_rejects_github_web_flow_committer(tmp_path):
     repo, first, last = web_flow_repo(tmp_path)
     result = run_gate(["push"], write_denylist(tmp_path), repo, stdin=push_line(last, remote_sha=first))
     assert result.returncode == 1 and "committer-email:1: email-mismatch" in result.stdout
+
+
+# --- commit timestamps ---------------------------------------------------------
+
+def shanghai_commit(repo):
+    (repo / "tz.txt").write_text("tz\n")
+    git(repo, "add", "tz.txt")
+    git(repo, "commit", "-q", "-m", "chore: tz", env={**ident(), "TZ": "Asia/Shanghai"})
+    return git(repo, "rev-parse", "HEAD")
+
+
+def test_push_rejects_non_utc_timestamp(tmp_path):
+    repo, first = make_repo(tmp_path)
+    bad = shanghai_commit(repo)
+    result = run_gate(["push"], write_denylist(tmp_path), repo, stdin=push_line(bad, remote_sha=first))
+    assert result.returncode == 1
+    assert f"commit-{bad[:7]}" in result.stdout and "non-UTC timestamp" in result.stdout
+    assert "+0800" not in result.stdout and "0800" not in result.stdout
+
+
+def test_ci_rejects_non_utc_timestamp(tmp_path):
+    repo, first = make_repo(tmp_path)
+    bad = shanghai_commit(repo)
+    result = run_gate(["ci"], write_denylist(tmp_path), repo, env={"GATE_RANGE": f"{first}..HEAD"})
+    assert result.returncode == 1
+    assert f"commit-{bad[:7]}" in result.stdout and "non-UTC timestamp" in result.stdout
+
+
+def test_utc_timestamps_pass(tmp_path):
+    repo, first = make_repo(tmp_path)
+    good = commit_file(repo, "u.txt", "u\n")
+    deny = write_denylist(tmp_path)
+    assert run_gate(["push"], deny, repo, stdin=push_line(good, remote_sha=first)).returncode == 0
+    assert run_gate(["ci"], deny, repo).returncode == 0
+
+
+def test_author_only_non_utc_timestamp_rejected(tmp_path):
+    repo, first = make_repo(tmp_path)
+    (repo / "t2.txt").write_text("t\n")
+    git(repo, "add", "t2.txt")
+    git(repo, "commit", "-q", "-m", "chore: t2", env={**ident(), "GIT_AUTHOR_DATE": "2026-01-01T00:00:00+0800"})
+    result = run_gate(["ci"], write_denylist(tmp_path), repo, env={"GATE_RANGE": f"{first}..HEAD"})
+    assert result.returncode == 1 and "non-UTC timestamp" in result.stdout
