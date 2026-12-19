@@ -236,10 +236,10 @@ test_handoff_hook() {
 
 # `claude mcp list` prints one line per server. A plugin's server is named
 # `plugin:<plugin>:<server>: <command> - <status>`, for example
-# `plugin:humanizer:humanizer: uv run ... - ✘ Failed to connect`. Only the line that starts
+# `plugin:humanizer:humanizer: uvx --python 3.12 --from git+... - ✘ Failed to connect`. Only the line that starts
 # with `plugin:humanizer:` is judged, so a claude.ai connector or any other server whose name or
 # path mentions humanizer or "connected" cannot affect the result.
-# Assumption (verified for the failure form, inferred for success): a healthy server ends in
+# Both forms were observed, the success form with the real humanizer plugin: a healthy server ends in
 # `- <symbol> Connected`.
 # Plugin servers are not started ("Not checked") in an untrusted folder, so the temp working
 # directory is marked trusted in the clean HOME's own ~/.claude.json (never the caller's).

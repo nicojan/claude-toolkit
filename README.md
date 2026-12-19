@@ -10,7 +10,7 @@ I don't accept outside pull requests: CI needs private settings that a pull requ
 
 ## Install
 
-You need Claude Code, `python3` for the `handoff` and `model-routing` hooks, and [`uv`](https://docs.astral.sh/uv/) for `humanizer`.
+You need Claude Code, `git` (`uv` uses it to fetch the pinned `humanizer` source, and the `handoff` hook uses it), `python3` for the `handoff` and `model-routing` hooks, and [`uv`](https://docs.astral.sh/uv/) for `humanizer`.
 
 Add the marketplace once, then install the plugins you want:
 
@@ -94,7 +94,7 @@ Remembers how I write.
 
 This plugin runs the open-source humanizer MCP server from [nicojan/humanizer-mcp](https://github.com/nicojan/humanizer-mcp) on your machine. It holds the rules I write by and a checker that flags the patterns that make prose read as machine-written. The server's instructions ask Claude to run a check-and-fix loop on prose it writes: draft, check, fix what's flagged, check again. Expect a few extra tool calls whenever Claude writes prose for a person to read.
 
-The server starts locally over stdio through `uvx`, pinned to a reviewed commit of that repo. It never contacts a server of mine. New humanizer code reaches you only when a reviewed change here moves the pin. That commit pins every dependency to an exact version, so the pin fixes those too. The launch line asks uv for Python 3.12, which uv downloads if you don't have it.
+The server starts locally over stdio through `uvx`, pinned to a reviewed commit of that repo. It never contacts a server of mine. New humanizer code reaches you only when a reviewed change here moves the pin. That commit pins every runtime dependency to an exact version, so the pin fixes those too. Build-time tools are not pinned. The launch line asks uv for Python 3.12, which uv downloads if you don't have it.
 
 ## What runs on your machine
 
@@ -102,7 +102,7 @@ Three things run automatically: two session-start hooks and one local server. Ev
 
 - `handoff` runs a `python3` hook at session start that reads handoff files and prints them into the session.
 - `model-routing` runs a `python3` hook at session start that prints the routing guide into the session.
-- `humanizer` starts a local MCP server through `uvx` when Claude Code starts. The first launch downloads the pinned version, its dependencies and, if uv has none, Python 3.12. With nothing cached that took about 9 seconds on an M-series Mac.
+- `humanizer` starts a local MCP server through `uvx` when Claude Code starts. The first launch downloads the pinned version, its dependencies and, if uv has none, Python 3.12. With nothing cached that took about 9 seconds on an M-series Mac. On a slow connection the first launch can take longer than Claude Code's MCP startup timeout; if the server shows as failed on first start, restart Claude Code once and it comes up from the cache.
 - `taking-notes` has no hooks or servers. When you ask for notes, Claude may run `pdftotext`, `mktemp`, `grep` and similar commands to read the source.
 - The `verify` skill in `model-routing` runs your project's tests, build and lint when you ask for it.
 
