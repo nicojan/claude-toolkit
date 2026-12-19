@@ -2,7 +2,7 @@
   "mcpServers": {
     "humanizer": {
       "command": "uvx",
-      "args": ["--python", "3.12", "--from", "git+https://github.com/nicojan/humanizer-mcp@ddf3b1fc9e0adf467342acbdfe6aba6d50fb7b50", "humanizer-mcp"]
+      "args": ["--python", "3.12", "--from", "git+https://github.com/nicojan/humanizer-mcp@40b7e58cdd26d54ab66c124528bfce62701f72dd", "humanizer-mcp"]
     }
   }
 }
