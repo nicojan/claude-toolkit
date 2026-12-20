@@ -1,10 +1,10 @@
 # claude-toolkit
 
-Four plugins for [Claude Code](https://code.claude.com), Anthropic's coding agent. I'm Nico Jan, a product designer and creative technologist ([nicojan.com](https://nicojan.com)), and these are tools I use daily, rewritten so they work on anyone's machine.
+Four plugins for [Claude Code](https://code.claude.com), Anthropic's coding agent. I'm Nico Jan, a UX designer and creative technologist ([nicojan.com](https://nicojan.com)), and these are tools I use daily, rewritten so they work on anyone's machine.
 
 They share one idea: tools that remember how I work. Each Claude Code session starts without the last one's context. `handoff` remembers where a session stopped. `humanizer` remembers how I write. `model-routing` encodes how I spend effort across models, and `taking-notes` encodes how a strong student takes notes.
 
-I built the toolkit with Claude Code. Changes reach `main` only through pull requests that must pass CI (tests, manifest validation, gitleaks and a privacy check), and I review and merge each one by hand.
+I built the toolkit with Claude Code. Changes reach `main` only through pull requests that must pass CI (tests, manifest validation, gitleaks, and a privacy check), and I review and merge each one by hand.
 
 I don't accept outside pull requests: CI needs private settings that a pull request from a fork can't reach, so it can't pass. Issues are welcome, for bugs and suggestions.
 
@@ -74,7 +74,7 @@ Running everything on the largest model at the highest effort costs the most, an
 
 Judgment goes to the larger model, and production and delivery go to the cheaper one. For mechanical work like renames and file moves, the guide tells Claude to pass `haiku`. Small, clear tasks stay in the main conversation, because delegating a one-line change costs more than doing it.
 
-Two skills come with it: `deep` for decisions where a wrong answer is expensive, and `verify` for getting tests, builds and lint back to green. Typing `/model-routing:deep` runs it on opus at `xhigh` effort, and typing `/model-routing:verify` runs it on sonnet at `medium`. When Claude picks either skill on its own, it runs on the session's current model.
+Two skills come with it: `deep` for decisions where a wrong answer is expensive, and `verify` for getting tests, builds, and lint back to green. Typing `/model-routing:deep` runs it on opus at `xhigh` effort, and typing `/model-routing:verify` runs it on sonnet at `medium`. When Claude picks either skill on its own, it runs on the session's current model.
 
 The opus agents and `deep` request Opus, and I haven't tested them on a plan without Opus access.
 
@@ -84,7 +84,7 @@ A hook adds the routing guide, under 2,000 characters, to the start of every ses
 
 Encodes how a strong student takes notes.
 
-Ask for notes on a chapter, article, handout or transcript, and Claude writes the kind a strong high-school student would write by hand: headings, lowercase fragment bullets, common shorthand (b/c, w/, →, vs.), saved as a dated Markdown file. Every fact comes from the source, with nothing added from outside, even when the addition is correct. Students are often graded on using the assigned text, and outside facts can't be cited back to it.
+Ask for notes on a chapter, article, handout, or transcript, and Claude writes the kind a strong high-school student would write by hand: headings, lowercase fragment bullets, and common shorthand (b/c, w/, →, vs.), saved as a dated Markdown file. Every fact comes from the source, with nothing added from outside, even when the addition is correct. Students are often graded on using the assigned text, and outside facts can't be cited back to it.
 
 It reads PDFs with `pdftotext` from poppler when that's installed, and falls back to reading the pages as images when it isn't or when the PDF is a scan.
 
@@ -102,13 +102,13 @@ Three things run automatically: two session-start hooks and one local server. Ev
 
 - `handoff` runs a `python3` hook at session start that reads handoff files and prints them into the session.
 - `model-routing` runs a `python3` hook at session start that prints the routing guide into the session.
-- `humanizer` starts a local MCP server through `uvx` when Claude Code starts. The first launch downloads the pinned version, its dependencies and, if uv has none, Python 3.12. With nothing cached that took about 9 seconds on an M-series Mac. On a slow connection the first launch can take longer than Claude Code's MCP startup timeout; if the server shows as failed on first start, restart Claude Code once and it comes up from the cache.
-- `taking-notes` has no hooks or servers. When you ask for notes, Claude may run `pdftotext`, `mktemp`, `grep` and similar commands to read the source.
-- The `verify` skill in `model-routing` runs your project's tests, build and lint when you ask for it.
+- `humanizer` starts a local MCP server through `uvx` when Claude Code starts. The first launch downloads the pinned version, its dependencies, and, if uv has none, Python 3.12. With nothing cached that took about 9 seconds on an M-series Mac. On a slow connection the first launch can take longer than Claude Code's MCP startup timeout; if the server shows as failed on first start, restart Claude Code once and it comes up from the cache.
+- `taking-notes` has no hooks or servers. When you ask for notes, Claude may run `pdftotext`, `mktemp`, `grep`, and similar commands to read the source.
+- The `verify` skill in `model-routing` runs your project's tests, build, and lint when you ask for it.
 
 ## Updates
 
-Claude Code leaves auto-update off for third-party marketplaces, this one included. To turn it on, run `/plugin`, open the Marketplaces tab, select `claude-toolkit` and switch auto-update on. With it on, future changes to these plugins, including the hook code above, reach your machine and run without a prompt. Each one passes CI and my review before it merges, but that is the agreement you're making.
+Claude Code leaves auto-update off for third-party marketplaces, this one included. To turn it on, run `/plugin`, open the Marketplaces tab, select `claude-toolkit`, and switch auto-update on. With it on, future changes to these plugins, including the hook code above, reach your machine and run without a prompt. Each one passes CI and my review before it merges, but that is the agreement you're making.
 
 To stay pinned on the version you installed, leave auto-update off. Take each update yourself when you want it, in one of three ways:
 
