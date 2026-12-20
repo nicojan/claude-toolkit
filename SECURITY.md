@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please report it privately. The preferred way is a GitHub security advisory: open the Security tab of this repository and choose "Report a vulnerability". GitHub private vulnerability reporting is not enabled yet; it becomes available when the repository goes public. Until then, or if that button is missing, email hi@nicojan.com with the details. Please do not file a public issue for a vulnerability.
+Please report it privately. The preferred way is a GitHub security advisory: open the Security tab of this repository and choose "Report a vulnerability". If that button is missing, email hi@nicojan.com with the details. Please do not file a public issue for a vulnerability.
 
 Include the plugin, what an attacker could do, and the steps to reproduce it.
 
@@ -10,7 +10,7 @@ Include the plugin, what an attacker could do, and the steps to reproduce it.
 
 These plugins run code on your machine. `handoff` and `model-routing` run `python3` hooks at the start of every session, and `humanizer` starts a local MCP server through `uvx`. None of them sends your data to a server of mine.
 
-Auto-update is off by default for this marketplace. If you turn it on, every future change to these plugins runs on your machine without a prompt. Changes reach `main` only through pull requests that must pass CI (tests, manifest validation, gitleaks and a privacy check), and the maintainer reviews and merges each one by hand. If you'd rather review changes yourself, leave auto-update off and update when you choose.
+Auto-update is off by default for this marketplace. If you turn it on, every future change to these plugins runs on your machine without a prompt. Changes reach `main` only through pull requests that must pass CI (tests, manifest validation, gitleaks, and a privacy check), and the maintainer reviews and merges each one by hand. If you'd rather review changes yourself, leave auto-update off and update when you choose.
 
 ## If a bad release ships
 

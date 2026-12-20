@@ -3,7 +3,7 @@
   "owner": {
     "name": "Nico Jan"
   },
-  "description": "Claude Code plugins for session handoff, model routing, study notes and writing checks",
+  "description": "Claude Code plugins for session handoff, model routing, study notes, and writing checks",
   "plugins": [
     {
       "name": "handoff",

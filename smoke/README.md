@@ -35,7 +35,7 @@ Each assertion prints `PASS`, `FAIL` or `SKIP` followed by its name. The exit co
 | `humanizer-check-call` | no | Reads the installed plugin's `.mcp.json`, starts its stdio server, sends `initialize`, `notifications/initialized`, `tools/list` and a `tools/call` of `humanizer_check_text`, and passes only if the result contains `prohibitions_clear`. Done by `smoke/mcp_check.py` with a timeout. Skipped with `--expect-no-uv`. |
 | `session-handoff-surfaces` | yes | Additional to the hook check above: `claude -p` in a seeded directory, asking the model to repeat the marker it was shown at session start. The only assertion that needs credentials. |
 
-The handoff assertions run the hook directly, with the installed plugin root and a SessionStart JSON event on stdin, and inspect stdout. That tests the shipped hook file without needing a model, so it needs no auth. `session-handoff-surfaces` repeats the check end to end through a real session.
+The handoff assertions run the hook directly, with the installed plugin root and a SessionStart JSON event on stdin, and inspect stdout. That tests the shipped hook file without needing a model, so it needs no auth. `session-handoff-surfaces` repeats the check end to end through a model session.
 
 The temp directory names, the slug rule (runs of anything that is not a letter or digit in any script become `-`, lowercased) and the trust rule for committed files come from `plugins/handoff/hooks/handoff_reader.py`.
 
@@ -45,7 +45,7 @@ Only `HOME` is not enough, so the script also unsets every `GIT_*` and `UV_*` va
 
 ## How humanizer's connection is read
 
-`claude mcp list` prints one line per server, and a plugin's server is named `plugin:<plugin>:<server>`. The script judges only the line starting with `plugin:humanizer:`, so a claude.ai connector or a path that happens to contain `humanizer` or `connected` cannot count. The failure form (`- ✘ Failed to connect`) and the not-trusted form (`Not checked`) were observed; the success form (`- ✔ Connected`) was observed with the real humanizer plugin. The script marks its temp working directory as trusted in the clean home's own `~/.claude.json`, because plugin servers are not started in an untrusted folder.
+`claude mcp list` prints one line per server, and a plugin's server is named `plugin:<plugin>:<server>`. The script judges only the line starting with `plugin:humanizer:`, so a claude.ai connector or a path that happens to contain `humanizer` or `connected` cannot count. The failure form (`- ✘ Failed to connect`) and the not-trusted form (`Not checked`) were observed; the success form (`- ✔ Connected`) was observed with the published humanizer plugin. The script marks its temp working directory as trusted in the clean home's own `~/.claude.json`, because plugin servers are not started in an untrusted folder.
 
 ## Authentication
 
